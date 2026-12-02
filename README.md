@@ -76,7 +76,8 @@ Configurations: **A** XGBoost supervised agent alone; **B** supervised + anomaly
 ## 5. Reporting notes
 
 - PR-AUC is average precision (`sklearn.average_precision_score`).
-- Binary metrics use the F1-maximising threshold chosen on val_b.
+- Binary metrics use the F1-maximising threshold chosen on val_b, except "Rule signal alone", which alerts when at least one rule fires.
+- The Policy Coordinator's disagreement threshold is the `disagreement_quantile` of agent disagreement among val_b cases below the High threshold; those cases are routed Uncertain (to review).
 - Ranking metrics use raw scores; Brier and ECE use isotonic-calibrated probabilities (fitted on val_b).
 - CIs resample 50 contiguous time blocks of the test period, not individual rows.
 - Latency covers agents, calibration, fusion and routing for one transaction at a time on the run's hardware; point-in-time features are precomputed and not included.

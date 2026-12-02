@@ -77,7 +77,10 @@ class Policy:
         zu = z[usable]
         self.tau = f1_threshold(y[usable], zu)
         self.tau_med = min(self.tau, float(np.quantile(zu, 1 - cfg["medium_alert_rate"])))
-        self.v_thr = float(np.quantile(V[usable], cfg["disagreement_quantile"]))
+        # Disagreement threshold from cases below the High threshold only: High cases go to review
+        # anyway, and in confidence-aware fusion the largest disagreements are almost always High.
+        below = usable & (z < self.tau)
+        self.v_thr = float(np.quantile(V[below] if below.any() else V[usable], cfg["disagreement_quantile"]))
         return self
 
     def route(self, z, usable, V):

@@ -180,9 +180,15 @@ def run_dataset(name, dcfg, cfg):
     manifest["fusion_weights"] = weights
 
     # ---------------------------------------------------- main results table
+    # Rules have a natural decision point: an alert when at least one rule fires (raw score > 0).
+    # An F1-maximising threshold on such a weak, mostly-zero signal can flag every transaction.
+    fixed_thresholds = {"Rule signal alone": float(np.nextafter(0.0, 1.0))}
+
     def evaluate(model):
         sv, st = scores[model]["val_b"], scores[model]["test"]
-        thr = f1_threshold(y["val_b"], sv)
+        thr = fixed_thresholds.get(model)
+        if thr is None:
+            thr = f1_threshold(y["val_b"], sv)
         prob = calibrate_prob(sv, y["val_b"], st)
         m = full_metrics(y["test"], st, thr, prob)
         m.update(block_bootstrap(y["test"], st, thr, cfg["evaluation"]["bootstrap_reps"],
