@@ -1,0 +1,308 @@
+{
+  "dataset": "paysim",
+  "config": {
+    "seed": 42,
+    "output_dir": "tests/results",
+    "datasets": {
+      "ieee_cis": {
+        "enabled": true,
+        "transaction_csv": "tests/data/ieee-cis/train_transaction.csv",
+        "identity_csv": "tests/data/ieee-cis/train_identity.csv",
+        "dev_prefix_frac": null,
+        "windows": [
+          3600,
+          86400
+        ]
+      },
+      "paysim": {
+        "enabled": true,
+        "csv": "tests/data/paysim/PS_20174392719_1491204439457_log.csv",
+        "types": [
+          "TRANSFER",
+          "CASH_OUT"
+        ],
+        "dev_prefix_frac": null,
+        "windows": [
+          1,
+          24
+        ]
+      }
+    },
+    "split": {
+      "train": 0.7,
+      "val": 0.15,
+      "test": 0.15
+    },
+    "models": {
+      "xgboost": {
+        "n_estimators": 200,
+        "learning_rate": 0.1,
+        "max_depth": 6,
+        "subsample": 0.8,
+        "colsample_bytree": 0.5,
+        "min_child_weight": 1,
+        "early_stopping_rounds": 30,
+        "tree_method": "hist"
+      },
+      "random_forest": {
+        "n_estimators": 50,
+        "min_samples_leaf": 5,
+        "max_features": "sqrt"
+      },
+      "logistic_regression": {
+        "C": 1.0,
+        "max_iter": 1000
+      },
+      "isolation_forest": {
+        "n_estimators": 100,
+        "max_samples": 256,
+        "max_train_rows": 50000
+      }
+    },
+    "fusion": {
+      "grid_step": 0.1,
+      "eps": 1e-06,
+      "min_feature_coverage": 0.5
+    },
+    "policy": {
+      "medium_alert_rate": 0.05,
+      "disagreement_quantile": 0.99
+    },
+    "evaluation": {
+      "bootstrap_reps": 50,
+      "bootstrap_blocks": 20,
+      "latency_samples": 100,
+      "robustness_mask_rates": [
+        0.0,
+        0.2,
+        0.5
+      ],
+      "explain_max_cases": 50
+    },
+    "llm_summary": {
+      "enabled": false,
+      "model": null,
+      "max_cases": 20
+    }
+  },
+  "dataset_config": {
+    "enabled": true,
+    "csv": "tests/data/paysim/PS_20174392719_1491204439457_log.csv",
+    "types": [
+      "TRANSFER",
+      "CASH_OUT"
+    ],
+    "dev_prefix_frac": null,
+    "windows": [
+      1,
+      24
+    ]
+  },
+  "source": {
+    "files": {
+      "tests/data/paysim/PS_20174392719_1491204439457_log.csv": "41aa53211ac31d72afb840dbfdfde6a9765aa9a443e62e0968f057eff7f9cbaa"
+    },
+    "raw_rows": 40000,
+    "types_kept": [
+      "TRANSFER",
+      "CASH_OUT"
+    ]
+  },
+  "validation": {
+    "rows_in": 27912,
+    "exception_queue": 0,
+    "rows_valid": 27912
+  },
+  "split_boundaries": {
+    "train_max_time": 210.0,
+    "val_a_max_time": 233.0,
+    "val_b_max_time": 255.0
+  },
+  "features": {
+    "numeric": [
+      "amount",
+      "oldbalanceOrg",
+      "newbalanceOrig",
+      "oldbalanceDest",
+      "newbalanceDest",
+      "_amount",
+      "errorBalanceOrig",
+      "errorBalanceDest",
+      "ctx_ent_prior_cnt",
+      "ctx_ent_since_prev",
+      "ctx_ent_amt_mean_prior",
+      "ctx_ent_amt_z",
+      "ctx_ent_amt_ratio",
+      "ctx_ent_cnt_w1",
+      "ctx_ent_cnt_w24",
+      "ctx_dst_prior_cnt",
+      "ctx_dst_since_prev",
+      "ctx_dst_amt_mean_prior",
+      "ctx_dst_amt_z",
+      "ctx_dst_amt_ratio",
+      "ctx_dst_cnt_w1",
+      "ctx_dst_cnt_w24"
+    ],
+    "categorical": [
+      "type"
+    ]
+  },
+  "xgboost_best_iteration": 2,
+  "rule_thresholds": {
+    "amount_q99": 350040.706249999,
+    "amt_z": 3.0,
+    "burst_q99": 1.0,
+    "since_prev_q01": 1.0
+  },
+  "agent_reliability": {
+    "supervised": {
+      "no_history": 1.0,
+      "history": 1.0
+    },
+    "anomaly": {
+      "no_history": 0.008279538847771679,
+      "history": 0.018742956542541832
+    },
+    "rules": {
+      "no_history": 0.039006764074460104,
+      "history": 0.03926315943001327
+    }
+  },
+  "agent_coverage_val_a": {
+    "supervised": 1.0,
+    "anomaly": 1.0,
+    "rules": 1.0
+  },
+  "fusion_weights": {
+    "B: Supervised + anomaly (simple fusion)": {
+      "agents": [
+        "supervised",
+        "anomaly"
+      ],
+      "weights": [
+        0.1,
+        0.9
+      ],
+      "mode": "simple",
+      "val_b_pr_auc": 1.0
+    },
+    "C: All signals (simple fusion)": {
+      "agents": [
+        "supervised",
+        "anomaly",
+        "rules"
+      ],
+      "weights": [
+        0.1,
+        0.0,
+        0.9
+      ],
+      "mode": "simple",
+      "val_b_pr_auc": 1.0
+    },
+    "D: All signals (confidence-aware fusion)": {
+      "agents": [
+        "supervised",
+        "anomaly",
+        "rules"
+      ],
+      "weights": [
+        0.1,
+        0.0,
+        0.9
+      ],
+      "mode": "confidence",
+      "val_b_pr_auc": 1.0
+    },
+    "D without anomaly agent": {
+      "agents": [
+        "supervised",
+        "rules"
+      ],
+      "weights": [
+        0.1,
+        0.9
+      ],
+      "mode": "confidence",
+      "val_b_pr_auc": 1.0
+    },
+    "D without rule signal": {
+      "agents": [
+        "supervised",
+        "anomaly"
+      ],
+      "weights": [
+        1.0,
+        0.0
+      ],
+      "mode": "confidence",
+      "val_b_pr_auc": 1.0
+    },
+    "D coverage mask only (no reliability)": {
+      "agents": [
+        "supervised",
+        "anomaly",
+        "rules"
+      ],
+      "weights": [
+        0.1,
+        0.0,
+        0.9
+      ],
+      "mode": "coverage_only",
+      "val_b_pr_auc": 1.0
+    },
+    "D reliability only (no coverage mask)": {
+      "agents": [
+        "supervised",
+        "anomaly",
+        "rules"
+      ],
+      "weights": [
+        0.1,
+        0.0,
+        0.9
+      ],
+      "mode": "reliability_only",
+      "val_b_pr_auc": 1.0
+    }
+  },
+  "policy": {
+    "tau_high": 0.7409394011423831,
+    "tau_medium": 0.011868314031239315,
+    "disagreement_threshold": 0.17523700608337814
+  },
+  "latency": {
+    "median_ms": 29.528400002163835,
+    "p95_ms": 40.256614995450946,
+    "samples": 100,
+    "batch_size": 1,
+    "scope": "agents + calibration + fusion + routing; point-in-time features precomputed"
+  },
+  "summary_validation": {
+    "cases": 20,
+    "valid_rate": 1.0,
+    "modes": {
+      "template": 20
+    }
+  },
+  "timings": {
+    "context_features_s": 0.03324820000852924,
+    "models_train_s": {
+      "Logistic Regression": 0.07724519999464974,
+      "Random Forest": 0.2837230000004638,
+      "XGBoost (A: supervised agent)": 0.27891819999786094,
+      "Isolation Forest (anomaly agent)": 0.3470129000052111
+    }
+  },
+  "environment": {
+    "python": "3.13.3",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "cpu_count": 8,
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1"
+  }
+}
