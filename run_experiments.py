@@ -1,6 +1,6 @@
 """Run the RAFA experiments end to end.
 
-    python run_experiments.py --config config.yaml [--datasets ieee_cis paysim]
+    python run_experiments.py --config config.yaml [--datasets ieee_cis paysim paysim_no_balance]
 
 Outputs per dataset in results/<dataset>/: CSV tables, figures/*.png,
 evidence_records.jsonl, summaries.jsonl and run_manifest.json.
@@ -77,7 +77,7 @@ def run_dataset(name, dcfg, cfg):
     timings = {}
 
     log(f"{name}: loading")
-    df, src = LOADERS[name](dcfg)
+    df, src = LOADERS[dcfg.get("loader", name)](dcfg)
     manifest["source"] = src
     df, vrep = validate(df)
     manifest["validation"] = vrep
@@ -317,7 +317,8 @@ def run_dataset(name, dcfg, cfg):
 
     # ---------------------------------------------------------------- figures
     log(f"{name}: figures")
-    title = {"ieee_cis": "IEEE-CIS", "paysim": "PaySim"}.get(name, name)
+    title = {"ieee_cis": "IEEE-CIS", "paysim": "PaySim",
+             "paysim_no_balance": "PaySim (no balance features)"}.get(name, name)
     plots.performance_bars(main[main["model"].isin(
         ["Logistic Regression", "Random Forest", "XGBoost (A: supervised agent)",
          "C: All signals (simple fusion)", D])], fig / "Figure_4_Model_Performance_Comparison.png",

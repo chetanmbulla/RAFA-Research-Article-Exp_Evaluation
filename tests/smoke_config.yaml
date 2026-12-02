@@ -3,6 +3,7 @@ output_dir: tests/results
 datasets:
   ieee_cis: {enabled: true, transaction_csv: tests/data/ieee-cis/train_transaction.csv, identity_csv: tests/data/ieee-cis/train_identity.csv, dev_prefix_frac: null, windows: [3600, 86400]}
   paysim: {enabled: true, csv: tests/data/paysim/PS_20174392719_1491204439457_log.csv, types: [TRANSFER, CASH_OUT], dev_prefix_frac: null, windows: [1, 24]}
+  paysim_no_balance: {enabled: true, loader: paysim, csv: tests/data/paysim/PS_20174392719_1491204439457_log.csv, types: [TRANSFER, CASH_OUT], drop_balance_features: true, dev_prefix_frac: null, windows: [1, 24]}
 split: {train: 0.70, val: 0.15, test: 0.15}
 models:
   xgboost: {n_estimators: 200, learning_rate: 0.1, max_depth: 6, subsample: 0.8, colsample_bytree: 0.5, min_child_weight: 1, early_stopping_rounds: 30, tree_method: hist}

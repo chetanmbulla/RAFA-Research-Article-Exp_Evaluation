@@ -82,5 +82,6 @@ Configurations: **A** XGBoost supervised agent alone; **B** supervised + anomaly
 - CIs resample 50 contiguous time blocks of the test period, not individual rows.
 - Latency covers agents, calibration, fusion and routing for one transaction at a time on the run's hardware; point-in-time features are precomputed and not included.
 - PaySim is synthetic. Report it as a robustness check, not as real-world evidence.
+- `paysim_no_balance` is a leakage sensitivity check: the same PaySim data without the four balance columns and the two balance-error features (so the `account_drained` rule is off too). PaySim balances nearly reveal the label (main-run PR-AUC ≈ 1.0), so report both runs.
 - The default case summaries are template-based, so their 100% validation rate says nothing about LLMs. To support contribution 3, enable `llm_summary` (needs `pip install anthropic`, an `ANTHROPIC_API_KEY` and a model name) and report the measured validation rate.
 - Results are only valid with XGBoost installed; the sklearn fallback exists for smoke tests.

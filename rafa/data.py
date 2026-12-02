@@ -78,10 +78,17 @@ def load_paysim(cfg: dict) -> tuple[pd.DataFrame, dict]:
     df["errorBalanceDest"] = df["oldbalanceDest"] + df["amount"] - df["newbalanceDest"]
     # isFlaggedFraud is the simulator's own rule output, not an input; names become entity keys.
     df = df.drop(columns=["isFlaggedFraud", "nameOrig", "nameDest"])
+    if cfg.get("drop_balance_features"):
+        # Leakage sensitivity check: PaySim balances are updated by the simulator in ways that
+        # nearly reveal the label, so remove every balance column and the features derived from them.
+        df = df.drop(columns=BALANCE_COLS)
     df = _prefix(_downcast(df), cfg.get("dev_prefix_frac"))
-    return df, {"files": files, "raw_rows": raw_rows, "types_kept": cfg.get("types")}
+    return df, {"files": files, "raw_rows": raw_rows, "types_kept": cfg.get("types"),
+                "balance_features_dropped": bool(cfg.get("drop_balance_features"))}
 
 
+BALANCE_COLS = ["oldbalanceOrg", "newbalanceOrig", "oldbalanceDest", "newbalanceDest",
+                "errorBalanceOrig", "errorBalanceDest"]
 LOADERS = {"ieee_cis": load_ieee_cis, "paysim": load_paysim}
 
 

@@ -21,6 +21,16 @@ datasets:
     dev_prefix_frac: null
     # PaySim 'step' is one simulated hour.
     windows: [1, 24]
+  # Leakage sensitivity check: PaySim without the four balance columns and the two
+  # balance-error features derived from them (this also disables the account_drained rule).
+  paysim_no_balance:
+    enabled: true
+    loader: paysim
+    csv: data/paysim/PS_20174392719_1491204439457_log.csv
+    types: [TRANSFER, CASH_OUT]
+    drop_balance_features: true
+    dev_prefix_frac: null
+    windows: [1, 24]
 
 # Chronological split by time order. Validation is further split in half
 # chronologically: val_a (early stopping, agent calibration, reliability)
