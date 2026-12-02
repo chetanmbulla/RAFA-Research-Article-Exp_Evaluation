@@ -1,0 +1,63 @@
+# RAFA experiment configuration. Every value used in a run is copied into
+# results/<dataset>/run_manifest.json so the paper can cite exact settings.
+seed: 42
+output_dir: results
+
+datasets:
+  ieee_cis:
+    enabled: true
+    transaction_csv: data/ieee-cis/train_transaction.csv
+    identity_csv: data/ieee-cis/train_identity.csv
+    # Development only: chronological prefix fraction (e.g. 0.2). Use null for final runs.
+    dev_prefix_frac: null
+    # Point-in-time windows in dataset time units (TransactionDT is seconds).
+    windows: [3600, 86400]
+  paysim:
+    enabled: true
+    csv: data/paysim/PS_20174392719_1491204439457_log.csv
+    # Fraud occurs only in these types in PaySim; restricting is common practice.
+    # Report this choice in the paper. Use null to keep all types.
+    types: [TRANSFER, CASH_OUT]
+    dev_prefix_frac: null
+    # PaySim 'step' is one simulated hour.
+    windows: [1, 24]
+
+# Chronological split by time order. Validation is further split in half
+# chronologically: val_a (early stopping, agent calibration, reliability)
+# and val_b (fusion weights, fused calibration, thresholds).
+split: {train: 0.70, val: 0.15, test: 0.15}
+
+models:
+  xgboost:
+    n_estimators: 2000
+    learning_rate: 0.05
+    max_depth: 8
+    subsample: 0.8
+    colsample_bytree: 0.5
+    min_child_weight: 1
+    early_stopping_rounds: 100
+    tree_method: hist
+  random_forest: {n_estimators: 200, min_samples_leaf: 5, max_features: sqrt}
+  logistic_regression: {C: 1.0, max_iter: 2000}
+  isolation_forest: {n_estimators: 200, max_samples: 256, max_train_rows: 200000}
+
+fusion:
+  grid_step: 0.1        # simplex grid for fusion weights, searched on val_b
+  eps: 1.0e-6
+  min_feature_coverage: 0.5   # anomaly agent usable if >= this share of its inputs present
+
+policy:
+  medium_alert_rate: 0.05      # val_b score quantile for the Medium band
+  disagreement_quantile: 0.99  # val_b quantile of agent disagreement -> Uncertain
+
+evaluation:
+  bootstrap_reps: 200
+  bootstrap_blocks: 50         # contiguous time blocks resampled for CIs
+  latency_samples: 500
+  robustness_mask_rates: [0.0, 0.1, 0.2, 0.3, 0.5]
+  explain_max_cases: 200
+
+llm_summary:
+  enabled: false               # set true and fill model + ANTHROPIC_API_KEY to run contribution 3
+  model: null
+  max_cases: 100
