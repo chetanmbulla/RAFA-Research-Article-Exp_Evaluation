@@ -1,0 +1,322 @@
+{
+  "dataset": "paysim_no_balance",
+  "config": {
+    "seed": 42,
+    "output_dir": "C:/Users/user/Downloads/rafa-experiments/rafa-experiments/results",
+    "datasets": {
+      "ieee_cis": {
+        "enabled": true,
+        "transaction_csv": "C:/Users/user/Downloads/rafa-experiments/rafa-experiments/data/train_transaction.csv",
+        "identity_csv": "C:/Users/user/Downloads/rafa-experiments/rafa-experiments/data/train_identity.csv",
+        "dev_prefix_frac": null,
+        "windows": [
+          3600,
+          86400
+        ]
+      },
+      "paysim": {
+        "enabled": true,
+        "csv": "C:/Users/user/Downloads/rafa-experiments/rafa-experiments/data/paysim dataset.csv",
+        "types": [
+          "TRANSFER",
+          "CASH_OUT"
+        ],
+        "dev_prefix_frac": null,
+        "windows": [
+          1,
+          24
+        ]
+      },
+      "paysim_no_balance": {
+        "enabled": true,
+        "loader": "paysim",
+        "csv": "C:/Users/user/Downloads/rafa-experiments/rafa-experiments/data/paysim dataset.csv",
+        "types": [
+          "TRANSFER",
+          "CASH_OUT"
+        ],
+        "drop_balance_features": true,
+        "dev_prefix_frac": null,
+        "windows": [
+          1,
+          24
+        ]
+      }
+    },
+    "split": {
+      "train": 0.7,
+      "val": 0.15,
+      "test": 0.15
+    },
+    "models": {
+      "xgboost": {
+        "n_estimators": 2000,
+        "learning_rate": 0.05,
+        "max_depth": 8,
+        "subsample": 0.8,
+        "colsample_bytree": 0.5,
+        "min_child_weight": 1,
+        "early_stopping_rounds": 100,
+        "tree_method": "hist"
+      },
+      "random_forest": {
+        "n_estimators": 200,
+        "min_samples_leaf": 5,
+        "max_features": "sqrt"
+      },
+      "logistic_regression": {
+        "C": 1.0,
+        "max_iter": 2000
+      },
+      "isolation_forest": {
+        "n_estimators": 200,
+        "max_samples": 256,
+        "max_train_rows": 200000
+      }
+    },
+    "fusion": {
+      "grid_step": 0.1,
+      "eps": 1e-06,
+      "min_feature_coverage": 0.5
+    },
+    "policy": {
+      "medium_alert_rate": 0.05,
+      "disagreement_quantile": 0.99
+    },
+    "evaluation": {
+      "bootstrap_reps": 200,
+      "bootstrap_blocks": 50,
+      "latency_samples": 500,
+      "robustness_mask_rates": [
+        0.0,
+        0.1,
+        0.2,
+        0.3,
+        0.5
+      ],
+      "explain_max_cases": 200
+    },
+    "llm_summary": {
+      "enabled": false,
+      "model": null,
+      "max_cases": 100
+    }
+  },
+  "dataset_config": {
+    "enabled": true,
+    "loader": "paysim",
+    "csv": "C:/Users/user/Downloads/rafa-experiments/rafa-experiments/data/paysim dataset.csv",
+    "types": [
+      "TRANSFER",
+      "CASH_OUT"
+    ],
+    "drop_balance_features": true,
+    "dev_prefix_frac": null,
+    "windows": [
+      1,
+      24
+    ]
+  },
+  "source": {
+    "files": {
+      "C:/Users/user/Downloads/rafa-experiments/rafa-experiments/data/paysim dataset.csv": "16910f90577b0d981bf8ff289714510bb89bc71bff7d3f220f024e287e4eea6b"
+    },
+    "raw_rows": 6362620,
+    "types_kept": [
+      "TRANSFER",
+      "CASH_OUT"
+    ],
+    "balance_features_dropped": true
+  },
+  "validation": {
+    "rows_in": 2770409,
+    "exception_queue": 0,
+    "rows_valid": 2770409
+  },
+  "split_boundaries": {
+    "train_max_time": 323.0,
+    "val_a_max_time": 350.0,
+    "val_b_max_time": 377.0
+  },
+  "features": {
+    "numeric": [
+      "amount",
+      "_amount",
+      "ctx_ent_prior_cnt",
+      "ctx_ent_since_prev",
+      "ctx_ent_amt_mean_prior",
+      "ctx_ent_amt_z",
+      "ctx_ent_amt_ratio",
+      "ctx_ent_cnt_w1",
+      "ctx_ent_cnt_w24",
+      "ctx_dst_prior_cnt",
+      "ctx_dst_since_prev",
+      "ctx_dst_amt_mean_prior",
+      "ctx_dst_amt_z",
+      "ctx_dst_amt_ratio",
+      "ctx_dst_cnt_w1",
+      "ctx_dst_cnt_w24"
+    ],
+    "categorical": [
+      "type"
+    ]
+  },
+  "xgboost_best_iteration": 892,
+  "rule_thresholds": {
+    "amount_q99": 2245529.780000001,
+    "amt_z": 3.0,
+    "burst_q99": 1.0,
+    "since_prev_q01": 0.0
+  },
+  "agent_reliability": {
+    "supervised": {
+      "no_history": 1.0,
+      "history": 1.0
+    },
+    "anomaly": {
+      "no_history": 0.017162092906542418,
+      "history": 0.025641025641025644
+    },
+    "rules": {
+      "no_history": 0.044238772971200636,
+      "history": 0.015306122448979591
+    }
+  },
+  "agent_coverage_val_a": {
+    "supervised": 1.0,
+    "anomaly": 1.0,
+    "rules": 0.0009375388648126357
+  },
+  "fusion_weights": {
+    "B: Supervised + anomaly (simple fusion)": {
+      "agents": [
+        "supervised",
+        "anomaly"
+      ],
+      "weights": [
+        0.7,
+        0.3
+      ],
+      "mode": "simple",
+      "val_b_pr_auc": 0.1846555562716307
+    },
+    "C: All signals (simple fusion)": {
+      "agents": [
+        "supervised",
+        "anomaly",
+        "rules"
+      ],
+      "weights": [
+        0.7,
+        0.3,
+        0.0
+      ],
+      "mode": "simple",
+      "val_b_pr_auc": 0.1846555562716307
+    },
+    "D: All signals (confidence-aware fusion)": {
+      "agents": [
+        "supervised",
+        "anomaly",
+        "rules"
+      ],
+      "weights": [
+        0.1,
+        0.8,
+        0.1
+      ],
+      "mode": "confidence",
+      "val_b_pr_auc": 0.18451190395357303
+    },
+    "D without anomaly agent": {
+      "agents": [
+        "supervised",
+        "rules"
+      ],
+      "weights": [
+        1.0,
+        0.0
+      ],
+      "mode": "confidence",
+      "val_b_pr_auc": 0.17215527663720728
+    },
+    "D without rule signal": {
+      "agents": [
+        "supervised",
+        "anomaly"
+      ],
+      "weights": [
+        0.1,
+        0.9
+      ],
+      "mode": "confidence",
+      "val_b_pr_auc": 0.1845112569651841
+    },
+    "D coverage mask only (no reliability)": {
+      "agents": [
+        "supervised",
+        "anomaly",
+        "rules"
+      ],
+      "weights": [
+        0.7,
+        0.3,
+        0.0
+      ],
+      "mode": "coverage_only",
+      "val_b_pr_auc": 0.1846555562716307
+    },
+    "D reliability only (no coverage mask)": {
+      "agents": [
+        "supervised",
+        "anomaly",
+        "rules"
+      ],
+      "weights": [
+        0.1,
+        0.8,
+        0.1
+      ],
+      "mode": "reliability_only",
+      "val_b_pr_auc": 0.1845120676683057
+    }
+  },
+  "policy": {
+    "tau_high": 0.08328107691303778,
+    "tau_medium": 0.0012110412195153089,
+    "disagreement_threshold": 3.1285714233678165e-05
+  },
+  "latency": {
+    "median_ms": 27.306050003971905,
+    "p95_ms": 35.99029999168123,
+    "samples": 500,
+    "batch_size": 1,
+    "scope": "agents + calibration + fusion + routing; point-in-time features precomputed"
+  },
+  "summary_validation": {
+    "cases": 100,
+    "valid_rate": 1.0,
+    "modes": {
+      "template": 100
+    }
+  },
+  "timings": {
+    "context_features_s": 4.896303100002115,
+    "models_train_s": {
+      "Logistic Regression": 3.0386545000073966,
+      "Random Forest": 341.87488990000566,
+      "XGBoost (A: supervised agent)": 199.0511036000098,
+      "Isolation Forest (anomaly agent)": 1.3042151000117883
+    }
+  },
+  "environment": {
+    "python": "3.13.3",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "cpu_count": 8,
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1"
+  }
+}
