@@ -19,6 +19,8 @@ python run_experiments.py --config config.yaml --datasets paysim
 
 In Colab, use a High-RAM runtime if available. IEEE-CIS needs roughly 6 to 10 GB of RAM. The Random Forest baseline is the slowest step; lower `models.random_forest.n_estimators` if needed and report the value used. For quick iteration set `dev_prefix_frac: 0.2`, but set it back to `null` for the final runs.
 
+For a guided Colab run using datasets and results in Google Drive, open [colab_run.ipynb](colab_run.ipynb) in Colab and follow its cells.
+
 Check the pipeline without real data (uses tiny synthetic files; never report these numbers):
 
 ```bash
