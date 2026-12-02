@@ -19,7 +19,16 @@ python run_experiments.py --config config.yaml --datasets paysim
 
 In Colab, use a High-RAM runtime if available. IEEE-CIS needs roughly 6 to 10 GB of RAM. The Random Forest baseline is the slowest step; lower `models.random_forest.n_estimators` if needed and report the value used. For quick iteration set `dev_prefix_frac: 0.2`, but set it back to `null` for the final runs.
 
-For a guided Colab run using datasets and results in Google Drive, open [colab_run.ipynb](colab_run.ipynb) in Colab and follow its cells.
+### Google Colab
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/chetanmbulla/RAFA-Research-Article-Exp_Evaluation/blob/main/colab_run.ipynb)
+
+1. Click the badge (or File → Open notebook → GitHub → this repository → `colab_run.ipynb`).
+2. Runtime → Change runtime type → High-RAM if available (no GPU needed).
+3. Get the data in one of two ways:
+   - **Drive:** upload `train_transaction.csv`, `train_identity.csv` and the PaySim CSV to `My Drive/rafa-data` (adjust file names in the settings cell), or
+   - **Kaggle:** set `DATA_SOURCE = 'kaggle'` and add Colab secrets `KAGGLE_USERNAME` and `KAGGLE_KEY`; accept the IEEE-CIS competition rules on Kaggle first.
+4. Runtime → Run all. Each dataset runs in its own process with a live log; results, logs, the config used and the code commit go to `My Drive/rafa-results/<timestamp>/`. To resume after a disconnect, set `RUN_NAME` to that folder name and run again; finished datasets are skipped.
 
 Check the pipeline without real data (uses tiny synthetic files; never report these numbers):
 
