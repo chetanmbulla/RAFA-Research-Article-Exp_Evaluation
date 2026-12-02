@@ -7,6 +7,6 @@ __pycache__/
 .env.*
 
 data/
-results/
+# results/ is committed: the paper tables and figures come from it
 tests/data/
 tests/results/
